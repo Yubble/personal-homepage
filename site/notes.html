@@ -670,7 +670,11 @@ let edConfirmTimer = null;
 async function publishNote() {
   const d = edSyncFile();   // 编辑取原日期，新作取当天——不再依赖任何输入框
   // 编辑 → 沿用原文件名（链接不变）；新作 → 日期 + 发布时刻，同天发多篇也不撞名
-  const filename = edEditFile || `${d}-note-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.md`;
+  // edEditFile 是带目录的相对路径（2026-11-24 起支持分类目录），而发布契约要求
+  // filename 为纯文件名（目录走 category 字段、原路径走 old_file）——这里剥出
+  // 最后一段，否则编辑分类目录下的笔记必撞下方校验（"文件名不合法"）。
+  const filename = edEditFile ? edEditFile.split('/').pop()
+    : `${d}-note-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.md`;
   if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*\.md$/.test(filename))
     return toast('文件名不合法，请刷新页面重试', 'err');
   const content = edGetValue();
